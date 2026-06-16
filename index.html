@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiche technique — Comprendre et vider le cache</title>
+<style>
+  :root{
+    --honey:#F2A900;
+    --honey-deep:#C77F00;
+    --ink:#1F2421;
+    --slate:#52605A;
+    --paper:#FBF8F1;
+    --card:#FFFFFF;
+    --line:#E7E0D2;
+    --green:#2F8F5B;
+    --green-soft:#E6F2EA;
+    --red:#C0392B;
+    --red-soft:#FBEAE7;
+    --blue:#2C6E8F;
+    --blue-soft:#E5F0F4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.6;
+    font-size:16px;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:48px 28px 80px;}
+
+  /* Header */
+  .hd{
+    border-left:6px solid var(--honey);
+    padding:6px 0 6px 22px;
+    margin-bottom:14px;
+  }
+  .hd .eyebrow{
+    font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--honey-deep);font-weight:700;margin-bottom:8px;
+  }
+  .hd h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-.01em;}
+  .hd p.sub{color:var(--slate);margin-top:10px;font-size:17px;max-width:640px;}
+
+  /* TL;DR box */
+  .tldr{
+    background:var(--ink);color:#fff;border-radius:14px;
+    padding:22px 24px;margin:28px 0 36px;
+    display:flex;gap:18px;align-items:flex-start;
+  }
+  .tldr .ico{font-size:26px;line-height:1;flex-shrink:0;}
+  .tldr strong{color:var(--honey);}
+  .tldr p{font-size:15.5px;line-height:1.55;}
+
+  h2{
+    font-size:22px;font-weight:800;margin:46px 0 6px;letter-spacing:-.01em;
+    display:flex;align-items:center;gap:12px;
+  }
+  h2 .num{
+    background:var(--honey);color:#fff;font-size:15px;font-weight:800;
+    width:30px;height:30px;border-radius:8px;display:inline-flex;
+    align-items:center;justify-content:center;flex-shrink:0;
+  }
+  h2 + .lead{color:var(--slate);margin-bottom:18px;font-size:15.5px;}
+
+  h3{font-size:17px;font-weight:700;margin:24px 0 8px;color:var(--ink);}
+
+  p{margin-bottom:12px;}
+  .wrap > p, section p{font-size:15.5px;}
+
+  /* Analogy card */
+  .analogy{
+    background:var(--blue-soft);border-radius:12px;padding:18px 20px;
+    margin:18px 0;border:1px solid #cfe2eb;
+  }
+  .analogy .t{font-weight:700;color:var(--blue);font-size:14px;
+    text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+  .analogy p{margin:0;font-size:15px;}
+
+  /* Schema container */
+  .schema{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:26px 22px;margin:24px 0;text-align:center;
+  }
+  .schema svg{max-width:100%;height:auto;}
+  .schema .cap{color:var(--slate);font-size:13.5px;margin-top:14px;}
+
+  /* The 5 caches list */
+  .caches{list-style:none;margin:18px 0;display:grid;gap:12px;}
+  .caches li{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;display:flex;gap:16px;align-items:flex-start;
+  }
+  .caches .badge{
+    background:var(--honey);color:#fff;font-weight:800;font-size:15px;
+    width:32px;height:32px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .caches .ct{flex:1;}
+  .caches .ct b{display:block;font-size:15.5px;margin-bottom:2px;}
+  .caches .ct span{color:var(--slate);font-size:14px;}
+  .caches .who{
+    font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+    padding:3px 9px;border-radius:20px;white-space:nowrap;align-self:center;
+  }
+  .who.client{background:var(--green-soft);color:var(--green);}
+  .who.beecom{background:var(--honey);color:#fff;}
+
+  /* Steps */
+  ol.steps{margin:14px 0 14px 4px;counter-reset:s;list-style:none;}
+  ol.steps li{
+    position:relative;padding:8px 0 8px 38px;font-size:15.5px;
+    border-bottom:1px dashed var(--line);
+  }
+  ol.steps li:last-child{border-bottom:none;}
+  ol.steps li::before{
+    counter-increment:s;content:counter(s);
+    position:absolute;left:0;top:7px;
+    background:var(--ink);color:#fff;width:24px;height:24px;border-radius:6px;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;
+  }
+  kbd{
+    background:#fff;border:1px solid #c8c0ae;border-bottom-width:2px;border-radius:5px;
+    padding:1px 7px;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--ink);
+    white-space:nowrap;
+  }
+
+  /* Browser shortcut grid */
+  .shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0;}
+  .shortcuts .sc{
+    background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+  }
+  .shortcuts .sc b{display:block;margin-bottom:8px;font-size:14.5px;}
+
+  /* Warning / admin box */
+  .warn{
+    background:var(--red-soft);border:1px solid #efc9c2;border-left:5px solid var(--red);
+    border-radius:12px;padding:18px 20px;margin:22px 0;
+  }
+  .warn .t{font-weight:800;color:var(--red);font-size:15.5px;margin-bottom:6px;
+    display:flex;align-items:center;gap:8px;}
+  .warn p{font-size:15px;margin-bottom:8px;}
+  .warn p:last-child{margin-bottom:0;}
+
+  /* Popup callout */
+  .popup{
+    background:var(--green-soft);border:1px solid #c4e2d0;border-radius:12px;
+    padding:18px 20px;margin:22px 0;
+  }
+  .popup .t{font-weight:800;color:var(--green);font-size:15.5px;margin-bottom:6px;
+    display:flex;align-items:center;gap:8px;}
+  .popup p{font-size:15px;}
+
+  /* Final checklist for support */
+  .send{
+    background:var(--card);border:2px dashed var(--honey);border-radius:14px;
+    padding:22px 24px;margin:26px 0;
+  }
+  .send .t{font-weight:800;font-size:16px;margin-bottom:12px;color:var(--honey-deep);}
+  .send ul{list-style:none;}
+  .send li{padding:7px 0 7px 30px;position:relative;font-size:15px;border-bottom:1px dashed var(--line);}
+  .send li:last-child{border-bottom:none;}
+  .send li::before{content:"▢";position:absolute;left:4px;top:6px;color:var(--honey);font-size:16px;}
+
+  /* Footer */
+  .ft{margin-top:50px;padding-top:20px;border-top:1px solid var(--line);
+    color:var(--slate);font-size:13px;text-align:center;}
+  .ft b{color:var(--honey-deep);}
+
+  @media (max-width:560px){
+    .wrap{padding:32px 18px 60px;}
+    .hd h1{font-size:25px;}
+    .shortcuts{grid-template-columns:1fr;}
+    .tldr{flex-direction:column;gap:10px;}
+    .caches li{flex-wrap:wrap;}
+  }
+  @media print{
+    body{background:#fff;}
+    .tldr{background:#fff;color:#000;border:2px solid var(--ink);}
+    .tldr strong{color:var(--honey-deep);}
+    .wrap{padding:0;}
+    h2{page-break-after:avoid;}
+    .schema,.warn,.popup,.send,.analogy{page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hd">
+    <div class="eyebrow">Beecom' · Fiche pratique</div>
+    <h1>Comprendre et vider le cache</h1>
+    <p class="sub">Pourquoi une modification ne s'affiche pas toujours tout de suite — et comment vérifier la vraie version de votre site, comme le verra un visiteur.</p>
+  </div>
+
+  <div class="tldr">
+    <span class="ico">⚡</span>
+    <p><strong>En 10 secondes :</strong> si une modification ne s'affiche pas, ce n'est presque jamais une erreur de notre part. Votre ordinateur garde en mémoire une <strong>ancienne version</strong> de la page pour aller plus vite. La solution : <strong>tester en navigation privée</strong> (sans être connecté en admin) ou <strong>vider le cache</strong>. Cette fiche explique tout, pas à pas.</p>
+  </div>
+
+  <h2><span class="num">1</span> C'est quoi le « cache » ?</h2>
+  <p class="lead">Le mot revient sans arrêt, voici l'idée simple derrière.</p>
+  <p>Le cache, c'est une <strong>copie temporaire</strong> d'une page web (textes, images, mise en page) qu'un appareil ou un logiciel garde en mémoire pour <strong>recharger le site plus vite</strong> la prochaine fois. C'est utile au quotidien, mais ça peut jouer des tours : quand on modifie le site, vous pouvez continuer à voir l'<strong>ancienne copie enregistrée</strong>, pas la nouvelle.</p>
+
+  <div class="analogy">
+    <div class="t">L'image à retenir</div>
+    <p>C'est comme une <strong>photocopie laissée sur votre bureau</strong>. On a corrigé l'original au bureau d'à côté, mais vous, vous regardez toujours la photocopie d'hier. Rien n'est cassé : il faut juste jeter la vieille photocopie pour aller chercher la nouvelle.</p>
+  </div>
+
+  <h2><span class="num">2</span> Il n'y a pas UN cache, mais plusieurs</h2>
+  <p class="lead">C'est le point que la plupart des gens ignorent — et la vraie raison des fausses alertes.</p>
+  <p>Entre nos serveurs et votre écran, une page traverse <strong>plusieurs couches</strong>, et chacune peut garder sa propre copie. Quand une modification « n'apparaît pas », c'est souvent qu'<strong>une seule</strong> de ces couches n'a pas été rafraîchie. D'où l'intérêt de les connaître.</p>
+
+  <div class="schema">
+    <svg viewBox="0 0 720 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schéma des couches de cache entre le serveur et l'écran du visiteur">
+      <defs>
+        <marker id="arr" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L7,3 L0,6 Z" fill="#52605A"/>
+        </marker>
+      </defs>
+
+      <!-- title -->
+      <text x="360" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2421">Le chemin d'une page web, du serveur jusqu'à vos yeux</text>
+
+      <!-- Server -->
+      <rect x="40" y="55" width="150" height="78" rx="12" fill="#1F2421"/>
+      <text x="115" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Serveur du site</text>
+      <text x="115" y="110" text-anchor="middle" font-size="11.5" fill="#F2A900">la “vérité”, à jour</text>
+
+      <!-- arrow -->
+      <line x1="190" y1="94" x2="245" y2="94" stroke="#52605A" stroke-width="2" marker-end="url(#arr)"/>
+
+      <!-- Layer 1 : cache serveur -->
+      <rect x="250" y="55" width="150" height="78" rx="12" fill="#fff" stroke="#F2A900" stroke-width="2.5"/>
+      <circle cx="272" cy="77" r="12" fill="#F2A900"/>
+      <text x="272" y="81" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">1</text>
+      <text x="332" y="73" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1F2421">Cache serveur</text>
+      <text x="332" y="91" text-anchor="middle" font-size="10.5" fill="#52605A">CDN / hébergeur</text>
+      <text x="332" y="106" text-anchor="middle" font-size="10.5" fill="#52605A">WP Rocket, etc.</text>
+      <text x="332" y="123" text-anchor="middle" font-size="9.5" font-weight="700" fill="#C77F00">⚙ Beecom'</text>
+
+      <!-- arrow -->
+      <line x1="400" y1="94" x2="455" y2="94" stroke="#52605A" stroke-width="2" marker-end="url(#arr)"/>
+
+      <!-- Layer 2 : cache CMS / BO -->
+      <rect x="460" y="55" width="150" height="78" rx="12" fill="#fff" stroke="#F2A900" stroke-width="2.5"/>
+      <circle cx="482" cy="77" r="12" fill="#F2A900"/>
+      <text x="482" y="81" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">2</text>
+      <text x="542" y="73" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1F2421">Cache du CMS</text>
+      <text x="542" y="91" text-anchor="middle" font-size="10.5" fill="#52605A">WordPress / BO</text>
+      <text x="542" y="106" text-anchor="middle" font-size="10.5" fill="#52605A">plugins, thème</text>
+      <text x="542" y="123" text-anchor="middle" font-size="9.5" font-weight="700" fill="#C77F00">⚙ Beecom'</text>
+
+      <!-- down arrow -->
+      <line x1="542" y1="133" x2="542" y2="172" stroke="#52605A" stroke-width="2" marker-end="url(#arr)"/>
+
+      <!-- Layer 3 : réseau / proxy -->
+      <rect x="460" y="178" width="150" height="74" rx="12" fill="#fff" stroke="#2C6E8F" stroke-width="2.5"/>
+      <circle cx="482" cy="200" r="12" fill="#2C6E8F"/>
+      <text x="482" y="204" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">3</text>
+      <text x="542" y="196" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1F2421">Réseau / proxy</text>
+      <text x="542" y="214" text-anchor="middle" font-size="10.5" fill="#52605A">box internet,</text>
+      <text x="542" y="229" text-anchor="middle" font-size="10.5" fill="#52605A">réseau d'entreprise</text>
+      <text x="542" y="245" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2C6E8F">↻ se vide seul</text>
+
+      <!-- arrow left -->
+      <line x1="460" y1="215" x2="405" y2="215" stroke="#52605A" stroke-width="2" marker-end="url(#arr)"/>
+
+      <!-- Layer 4 : cache navigateur -->
+      <rect x="250" y="178" width="150" height="74" rx="12" fill="#fff" stroke="#2F8F5B" stroke-width="2.5"/>
+      <circle cx="272" cy="200" r="12" fill="#2F8F5B"/>
+      <text x="272" y="204" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">4</text>
+      <text x="332" y="196" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1F2421">Navigateur</text>
+      <text x="332" y="214" text-anchor="middle" font-size="10.5" fill="#52605A">Chrome, Safari,</text>
+      <text x="332" y="229" text-anchor="middle" font-size="10.5" fill="#52605A">Edge, Firefox…</text>
+      <text x="332" y="245" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2F8F5B">✓ Vous</text>
+
+      <!-- arrow left -->
+      <line x1="250" y1="215" x2="195" y2="215" stroke="#52605A" stroke-width="2" marker-end="url(#arr)"/>
+
+      <!-- Layer 5 : appareil / écran -->
+      <rect x="40" y="178" width="150" height="74" rx="12" fill="#2F8F5B"/>
+      <circle cx="62" cy="200" r="12" fill="#fff"/>
+      <text x="62" y="204" text-anchor="middle" font-size="12" font-weight="800" fill="#2F8F5B">5</text>
+      <text x="122" y="196" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">Votre appareil</text>
+      <text x="122" y="214" text-anchor="middle" font-size="10.5" fill="#E6F2EA">PC, Mac, mobile,</text>
+      <text x="122" y="229" text-anchor="middle" font-size="10.5" fill="#E6F2EA">app, cache local</text>
+      <text x="122" y="245" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">✓ Vous</text>
+
+      <!-- legend -->
+      <rect x="40" y="300" width="640" height="105" rx="12" fill="#FBF8F1" stroke="#E7E0D2"/>
+      <circle cx="70" cy="328" r="8" fill="#F2A900"/>
+      <text x="86" y="332" font-size="11.5" fill="#1F2421" font-weight="700">Côté Beecom' (1 &amp; 2)</text>
+      <text x="86" y="349" font-size="10.5" fill="#52605A">On vide ces caches lors de chaque mise à jour. Si besoin, on les purge sur demande.</text>
+
+      <circle cx="70" cy="375" r="8" fill="#2F8F5B"/>
+      <text x="86" y="379" font-size="11.5" fill="#1F2421" font-weight="700">Côté vous (4 &amp; 5)</text>
+      <text x="86" y="396" font-size="10.5" fill="#52605A">C'est là que se logent 90% des fausses alertes. Navigation privée ou vidage = réglé.</text>
+
+      <circle cx="430" cy="328" r="8" fill="#2C6E8F"/>
+      <text x="446" y="332" font-size="11.5" fill="#1F2421" font-weight="700">Réseau (3)</text>
+      <text x="446" y="349" font-size="10.5" fill="#52605A">Rare. Se rafraîchit tout seul ; un redémarrage de box suffit le cas échéant.</text>
+    </svg>
+    <div class="cap">Les 5 endroits où une page peut être « gardée en mémoire ». Une modif invisible = une seule de ces couches pas encore rafraîchie.</div>
+  </div>
+
+  <ul class="caches">
+    <li>
+      <span class="badge">1</span>
+      <div class="ct"><b>Cache serveur (hébergeur / CDN)</b><span>Une copie stockée au plus près de la source pour servir la page très vite à tous les visiteurs.</span></div>
+      <span class="who beecom">Beecom'</span>
+    </li>
+    <li>
+      <span class="badge">2</span>
+      <div class="ct"><b>Cache du CMS (WordPress / back-office)</b><span>Généré par WordPress et ses plugins (ex. WP Rocket). C'est souvent celui-ci qu'on purge après une modif.</span></div>
+      <span class="who beecom">Beecom'</span>
+    </li>
+    <li>
+      <span class="badge">3</span>
+      <div class="ct"><b>Cache réseau (box, réseau d'entreprise)</b><span>Votre fournisseur d'accès ou le réseau de votre société peut conserver une copie. Rare, et temporaire.</span></div>
+      <span class="who client">Réseau</span>
+    </li>
+    <li>
+      <span class="badge">4</span>
+      <div class="ct"><b>Cache du navigateur (Chrome, Safari…)</b><span>La cause n°1. Votre navigateur réaffiche la version d'hier au lieu d'aller chercher la nouvelle.</span></div>
+      <span class="who client">Vous</span>
+    </li>
+    <li>
+      <span class="badge">5</span>
+      <div class="ct"><b>Cache de l'appareil / application</b><span>Sur mobile surtout : l'app ou le système garde aussi une copie locale.</span></div>
+      <span class="who client">Vous</span>
+    </li>
+  </ul>
+
+  <h2><span class="num">3</span> Le réflexe à avoir AVANT de nous appeler</h2>
+  <p class="lead">3 gestes, dans cet ordre. Dans la grande majorité des cas, le problème est réglé dès l'étape 1.</p>
+
+  <h3>Étape 1 — Tester en navigation privée</h3>
+  <p>La fenêtre privée s'ouvre « neutre », sans cache habituel : c'est le moyen le plus rapide de voir la vraie version actuelle du site.</p>
+  <ol class="steps">
+    <li><b>Chrome / Edge :</b> les <kbd>⋮</kbd> 3 points en haut à droite → « Nouvelle fenêtre de navigation privée » (Chrome) ou « InPrivate » (Edge).</li>
+    <li><b>Firefox :</b> les <kbd>☰</kbd> 3 traits → « Nouvelle fenêtre privée ».</li>
+    <li><b>Safari (Mac) :</b> menu <kbd>Fichier</kbd> → « Nouvelle fenêtre privée ».</li>
+    <li>Collez l'URL de la pré-production, rechargez, et vérifiez. Si la modif apparaît : c'était bien votre cache navigateur. 🎉</li>
+  </ol>
+
+  <h3>Étape 2 — Forcer le rechargement de la page</h3>
+  <p>Cela force le navigateur à retélécharger la page depuis le serveur, sans utiliser sa copie locale.</p>
+  <div class="shortcuts">
+    <div class="sc"><b>💻 Windows</b><kbd>Ctrl</kbd> + <kbd>F5</kbd> &nbsp;ou&nbsp; <kbd>Ctrl</kbd> + <kbd>Maj</kbd> + <kbd>R</kbd></div>
+    <div class="sc"><b>🍎 Mac</b><kbd>Cmd</kbd> + <kbd>Maj</kbd> + <kbd>R</kbd></div>
+  </div>
+
+  <h3>Étape 3 — Vider le cache du navigateur</h3>
+  <p>Si rien n'y fait, on vide complètement le cache. Le principe est le même partout : réglages → données de navigation → cocher « images et fichiers en cache » → période « tout le temps » → effacer, puis fermer/rouvrir le navigateur.</p>
+  <div class="shortcuts">
+    <div class="sc"><b>Chrome</b><kbd>⋮</kbd> → Supprimer les données de navigation → « Images et fichiers en cache » → Toutes les périodes → Supprimer.</div>
+    <div class="sc"><b>Edge</b><kbd>⋮</kbd> → Paramètres → Confidentialité → Effacer les données → « Images et fichiers en cache » → Tout le temps → Effacer.</div>
+    <div class="sc"><b>Firefox</b><kbd>☰</kbd> → Paramètres → Vie privée et sécurité → Cookies et données → « Contenu web en cache » → Effacer.</div>
+    <div class="sc"><b>Safari (Mac)</b>Réglages → Avancés → activer le menu Développement → menu Développement → « Vider les caches ».</div>
+    <div class="sc"><b>Safari (iPhone/iPad)</b>Réglages → Safari → « Effacer historique, données de site » → Confirmer.</div>
+    <div class="sc"><b>Mobile (app/onglet)</b>Pensez aussi à fermer complètement l'onglet ou l'app, puis à rouvrir : le cache 5 (appareil) peut persister.</div>
+  </div>
+
+  <h2><span class="num">4</span> Le piège à éviter : rester connecté en admin</h2>
+  <p class="lead">Une erreur fréquente qui fausse tout — même en navigation privée.</p>
+
+  <div class="warn">
+    <div class="t">⚠️ Ne restez pas connecté à l'administration du site</div>
+    <p>Quand vous êtes <strong>connecté au back-office</strong> (l'interface d'administration), le site vous sert <strong>une version sans cache, spécialement pour vous</strong>. Concrètement :</p>
+    <p>→ vous ne voyez <strong>pas les vraies performances</strong> (le site paraît plus lent ou différent qu'en réalité) ;<br>
+    → l'affichage peut être <strong>faussé</strong> : barre d'admin en haut, options de prévisualisation, modules de test… ;<br>
+    → vous ne voyez <strong>pas ce que voit un vrai visiteur</strong>, ce qui peut déclencher de fausses alertes.</p>
+    <p><strong>Attention au piège :</strong> ouvrir une fenêtre de navigation privée ne suffit pas toujours. Si vous vous y reconnectez à l'admin (même via un onglet), vous redevenez connecté → plus de cache → expérience faussée. <strong>Pour juger du rendu réel, soyez déconnecté de l'administration.</strong></p>
+  </div>
+
+  <div class="analogy">
+    <div class="t">L'image à retenir</div>
+    <p>Connecté en admin, vous visitez le site <strong>« coulisses comprises »</strong>, comme un cuisinier qui goûte le plat en cuisine. Le client, lui, le découvre <strong>en salle, dressé dans l'assiette</strong>. Pour valider l'expérience, mettez-vous toujours à la place du client : déconnecté, fenêtre neutre.</p>
+  </div>
+
+  <h2><span class="num">5</span> Cas particulier : les pop-up</h2>
+  <p class="lead">Le scénario qui génère le plus d'appels en urgence… pour rien.</p>
+
+  <div class="popup">
+    <div class="t">🪟 « Le pop-up ne s'affiche pas / s'affiche encore ! »</div>
+    <p>Les pop-up (fenêtres promo, bandeau d'info, message saisonnier) sont <strong>particulièrement sensibles au cache</strong>, pour deux raisons :</p>
+    <p>1. Ils sont souvent <strong>réglés pour ne s'afficher qu'une fois par visiteur</strong> (via un cookie / cache local) : si vous l'avez déjà vu, il ne reviendra pas tant que ce cache n'est pas vidé — c'est <strong>normal</strong>.</p>
+    <p>2. Lors d'un ajout ou d'une modification de pop-up, l'<strong>ancienne version reste en mémoire</strong> dans plusieurs couches (CMS + navigateur).</p>
+    <p><strong>La règle d'or :</strong> avant de signaler un souci de pop-up, <strong>videz TOUS les caches</strong> (back-office + navigateur), testez <strong>en navigation privée</strong> et <strong>déconnecté de l'admin</strong>. 9 fois sur 10, le pop-up fonctionne parfaitement.</p>
+  </div>
+
+  <h2><span class="num">6</span> Vérifier que vous êtes au bon endroit</h2>
+  <p class="lead">Le détail bête qui fait perdre du temps.</p>
+  <ol class="steps">
+    <li>Vérifiez que vous êtes bien sur l'URL de <b>pré-production</b> (et non sur le site en ligne, ou l'inverse).</li>
+    <li>Méfiez-vous des <b>favoris enregistrés</b> : ils pointent parfois vers une vieille adresse.</li>
+    <li>Assurez-vous que la page a bien été <b>rechargée</b> après le vidage du cache.</li>
+  </ol>
+
+  <div class="send">
+    <div class="t">📩 Si après tout ça la modif n'apparaît toujours pas…</div>
+    <p style="margin-bottom:14px;font-size:15px;color:var(--slate);">…c'est peut-être de notre côté (cache serveur ou CMS) ! Dans ce cas, envoyez-nous ces 4 infos pour qu'on intervienne vite :</p>
+    <ul>
+      <li>L'<b>URL exacte</b> de la page concernée</li>
+      <li>Une <b>capture d'écran</b> du problème</li>
+      <li>Le <b>navigateur</b> utilisé (Chrome, Safari, Firefox, Edge…)</li>
+      <li>Le <b>type d'appareil</b> : PC, Mac, iPhone, Android…</li>
+    </ul>
+  </div>
+
+  <div class="ft">
+    Fiche pratique <b>Beecom'</b> — Comprendre et vider le cache · Pour toute question, votre interlocuteur Beecom' reste à votre disposition.
+  </div>
+
+</div>
+</body>
+</html>
